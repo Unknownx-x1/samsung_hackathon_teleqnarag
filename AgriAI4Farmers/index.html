@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriAI4Farmers — Intelligent Agriculture, Reimagined</title>
+  <meta name="description"
+    content="AgriAI4Farmers uses cutting-edge AI to revolutionize farming. Experience the future of intelligent agriculture." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&family=Roboto:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <!-- Loader -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-spinner"></div>
+      <h2 class="loader-title">AgriAI4Farmers</h2>
+      <p class="loader-sub">Cultivating your experience...</p>
+      <div class="loader-track">
+        <div class="loader-bar" id="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Canvas -->
+  <canvas id="webgl"></canvas>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <div class="nav-logo"><span class="nav-icon"></span><span class="nav-brand">AgriAI</span></div>
+    <div class="nav-links">
+      <a href="#vision" class="nav-link">Vision</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#technology" class="nav-link">Technology</a>
+      <a href="#contact" class="nav-link nav-cta">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Scroll Progress Indicator -->
+  <div id="scroll-bar">
+    <div id="scroll-fill"></div>
+  </div>
+
+  <!-- Content Sections -->
+  <main id="content">
+    <!-- Hero -->
+    <section id="hero" class="sec" data-speed="0.5">
+      <div class="sec-inner hero-inner">
+        <p class="hero-tag">The Future of Farming</p>
+        <h1 class="hero-title">Agri<span class="accent">AI</span><span class="dim">4</span>Farmers</h1>
+        <p class="hero-sub">Where ancient wisdom meets artificial intelligence.<br>Transforming every acre with
+          data-driven insight.</p>
+        <div class="hero-stats">
+          <div class="stat"><span class="stat-num">98%</span><span class="stat-label">Accuracy</span></div>
+          <div class="stat"><span class="stat-num">40%</span><span class="stat-label">Water Saved</span></div>
+          <div class="stat"><span class="stat-num">2.5x</span><span class="stat-label">Yield Boost</span></div>
+        </div>
+        <div class="scroll-hint">
+          <span>Scroll to explore</span>
+          <div class="scroll-arrow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vision -->
+    <section id="vision" class="sec" data-speed="0.7">
+      <div class="sec-inner vision-inner">
+        <p class="sec-tag">Our Vision</p>
+        <h2 class="sec-title">Where Nature Meets<br><span class="accent">Intelligence</span></h2>
+        <p class="sec-desc">We believe farming shouldn't be a gamble against nature. AgriAI4Farmers bridges centuries of
+          agricultural knowledge with cutting-edge machine learning — giving every farmer, from smallholders to large
+          estates, the power to make precise, informed decisions.</p>
+        <div class="vision-cards">
+          <div class="v-card">
+            <div class="v-card-icon"></div>
+            <h3>Global Impact</h3>
+            <p>Empowering 500M+ smallholder farmers worldwide with accessible AI tools.</p>
+          </div>
+          <div class="v-card">
+            <div class="v-card-icon"></div>
+            <h3>Deep Science</h3>
+            <p>Built on decades of agronomic research fused with neural networks.</p>
+          </div>
+          <div class="v-card">
+            <div class="v-card-icon"></div>
+            <h3>Human-Centered</h3>
+            <p>Technology that adapts to the farmer, not the other way around.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="sec" data-speed="0.6">
+      <div class="sec-inner features-inner">
+        <p class="sec-tag">Capabilities</p>
+        <h2 class="sec-title">Intelligent Tools for<br><span class="accent">Every Season</span></h2>
+        <div class="feature-grid">
+          <div class="f-card" id="f-card-1">
+            <div class="f-card-glow"></div>
+            <div class="f-icon"></div>
+            <h3>Smart Crop Analysis</h3>
+            <p>Real-time health monitoring using satellite imagery and on-ground sensors. Detect stress before it's
+              visible.</p>
+          </div>
+          <div class="f-card" id="f-card-2">
+            <div class="f-card-glow"></div>
+            <div class="f-icon"></div>
+            <h3>Precision Irrigation</h3>
+            <p>AI-optimized watering schedules that save up to 40% water while maximizing crop absorption.</p>
+          </div>
+          <div class="f-card" id="f-card-3">
+            <div class="f-card-glow"></div>
+            <div class="f-icon"></div>
+            <h3>Pest & Disease Shield</h3>
+            <p>Early warning systems powered by computer vision. Identify threats from a single leaf photo.</p>
+          </div>
+          <div class="f-card" id="f-card-4">
+            <div class="f-card-glow"></div>
+            <div class="f-icon"></div>
+            <h3>Yield Prediction</h3>
+            <p>Forecast harvests with 98% accuracy using weather, soil, and growth pattern analysis.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology -->
+    <section id="technology" class="sec" data-speed="0.8">
+      <div class="sec-inner tech-inner">
+        <p class="sec-tag">How It Works</p>
+        <h2 class="sec-title">The Intelligence<br><span class="accent">Behind the Field</span></h2>
+        <div class="tech-steps">
+          <div class="t-step">
+            <div class="t-num">01</div>
+            <div class="t-content">
+              <h3>Sense</h3>
+              <p>Drones, satellites, and IoT sensors continuously monitor your fields — soil moisture, temperature, crop
+                color, and more.</p>
+            </div>
+          </div>
+          <div class="t-step">
+            <div class="t-num">02</div>
+            <div class="t-content">
+              <h3>Analyze</h3>
+              <p>Our neural networks process millions of data points in real-time, comparing against vast agricultural
+                databases.</p>
+            </div>
+          </div>
+          <div class="t-step">
+            <div class="t-num">03</div>
+            <div class="t-content">
+              <h3>Act</h3>
+              <p>Receive precise, actionable recommendations — from planting schedules to harvest timing — delivered to
+                your phone.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section id="contact" class="sec" data-speed="0.5">
+      <div class="sec-inner cta-inner">
+        <p class="sec-tag">Join the Revolution</p>
+        <h2 class="sec-title">Ready to Transform<br><span class="accent">Your Farm?</span></h2>
+        <p class="sec-desc">Step into the future of agriculture. Whether you manage 1 acre or 10,000 — AgriAI4Farmers
+          scales with you.</p>
+        <div class="cta-actions">
+          <button class="btn-primary" id="cta-start">Begin Your Journey</button>
+          <button class="btn-secondary" id="cta-demo">Watch Demo</button>
+        </div>
+        <div class="cta-footer">
+          <p>© 2026 AgriAI4Farmers · Cultivating Tomorrow</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+
+</html>

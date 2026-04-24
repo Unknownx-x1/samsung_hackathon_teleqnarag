@@ -1,0 +1,68 @@
+[
+  {
+    "id": "log_001",
+    "timestamp": "2024-01-15T10:30:00Z",
+    "source": "eNodeB_001",
+    "level": "WARNING",
+    "message": "High latency detected on S1 interface. Average RTT: 45ms",
+    "kpi": {
+      "latency": 45,
+      "throughput": 85.2,
+      "packet_loss": 0.1
+    },
+    "category": "network_performance"
+  },
+  {
+    "id": "log_002",
+    "timestamp": "2024-01-15T10:35:00Z",
+    "source": "gNodeB_002",
+    "level": "ERROR",
+    "message": "UE handover failure. Cause: Radio link failure",
+    "kpi": {
+      "handover_success_rate": 92.1,
+      "rrc_connection_setup_time": 120,
+      "bler": 2.5
+    },
+    "category": "mobility_management"
+  },
+  {
+    "id": "log_003",
+    "timestamp": "2024-01-15T10:40:00Z",
+    "source": "MME_001",
+    "level": "CRITICAL",
+    "message": "SCTP association failure with eNodeB_001. Multiple retransmissions detected",
+    "kpi": {
+      "sctp_association_uptime": 95.8,
+      "retransmission_rate": 15.3,
+      "connection_setup_failures": 5
+    },
+    "category": "transport_layer"
+  },
+  {
+    "id": "log_004",
+    "timestamp": "2024-01-15T10:45:00Z",
+    "source": "CU_001",
+    "level": "INFO",
+    "message": "PDCP SDU discard due to buffer overflow. Cell load: 78%",
+    "kpi": {
+      "pdcp_sdu_discard_rate": 3.2,
+      "cell_load": 78.5,
+      "buffer_utilization": 92.1
+    },
+    "category": "data_plane"
+  },
+  {
+    "id": "log_005",
+    "timestamp": "2024-01-15T10:50:00Z",
+    "source": "DU_002",
+    "level": "WARNING",
+    "message": "Beamforming misalignment detected. SINR degradation: -3dB",
+    "kpi": {
+      "sinr_average": 18.5,
+      "beamforming_efficiency": 87.3,
+      "interference_level": 12.8
+    },
+    "category": "radio_access"
+  }
+]</content>
+<parameter name="filePath">c:\Users\SHIVANSH\Desktop\personal\C FOLDER\data\oran\sample_logs.json

@@ -1,0 +1,10 @@
+Scenario: Normal network operation baseline | Duration: 3600 seconds | UE Count: 100, Cell Count: 7 | Metrics: average_throughput_mbps: 45.2, latency_ms: 12.5, packet_loss_percent: 0.02, bler_percent: 1.2, handover_success_rate: 98.5
+---
+Scenario: Congestion scenario with high UE density | Duration: 1800 seconds | UE Count: 500, Cell Count: 7 | Metrics: average_throughput_mbps: 15.8, latency_ms: 45.2, packet_loss_percent: 2.1, bler_percent: 4.5, handover_success_rate: 85.3 | Failure Event: Buffer overflow in PDCP layer (Cause: insufficient_bandwidth)
+---
+Scenario: Radio link failure simulation | Duration: 1200 seconds | UE Count: 50, Cell Count: 3 | Metrics: average_throughput_mbps: 8.9, latency_ms: 89.7, packet_loss_percent: 15.3, bler_percent: 12.8, handover_success_rate: 45.2 | Failure Event: Signal strength below threshold (Cause: interference) | Failure Event: Failed handover due to timing issues (Cause: synchronization_error)
+---
+Scenario: Transport network failure | Duration: 2400 seconds | UE Count: 200, Cell Count: 5 | Metrics: average_throughput_mbps: 22.1, latency_ms: 67.3, packet_loss_percent: 8.9, bler_percent: 3.2, handover_success_rate: 92.1 | Failure Event: SCTP association breakdown (Cause: fiber_cut)
+---
+Scenario: Hardware failure in DU | Duration: 900 seconds | UE Count: 75, Cell Count: 4 | Metrics: average_throughput_mbps: 5.4, latency_ms: 145.8, packet_loss_percent: 25.6, bler_percent: 18.9, handover_success_rate: 23.4 | Failure Event: GPU processing unit malfunction (Cause: thermal_overload)
+---

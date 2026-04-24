@@ -1,0 +1,10 @@
+Message: High latency detected on S1 interface. Average RTT: 45ms | KPIs: {"latency": 45, "throughput": 85.2, "packet_loss": 0.1}
+---
+Message: UE handover failure. Cause: Radio link failure | KPIs: {"handover_success_rate": 92.1, "rrc_connection_setup_time": 120, "bler": 2.5}
+---
+Message: SCTP association failure with eNodeB_001. Multiple retransmissions detected | KPIs: {"sctp_association_uptime": 95.8, "retransmission_rate": 15.3, "connection_setup_failures": 5}
+---
+Message: PDCP SDU discard due to buffer overflow. Cell load: 78% | KPIs: {"pdcp_sdu_discard_rate": 3.2, "cell_load": 78.5, "buffer_utilization": 92.1}
+---
+Message: Beamforming misalignment detected. SINR degradation: -3dB | KPIs: {"sinr_average": 18.5, "beamforming_efficiency": 87.3, "interference_level": 12.8}
+---
