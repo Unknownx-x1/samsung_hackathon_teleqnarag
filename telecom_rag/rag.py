@@ -44,7 +44,11 @@ class TelecomRAG:
         else:
             prompt = self.build_prompt(question, retrieved)
             result = self.generator(prompt, max_new_tokens=max_new_tokens, do_sample=False)[0]
-            answer = result["generated_text"].strip()
+            generated_text = result["generated_text"].strip()
+            if generated_text.startswith(prompt):
+                answer = generated_text[len(prompt):].strip()
+            else:
+                answer = generated_text
 
         return {
             "question": question,
