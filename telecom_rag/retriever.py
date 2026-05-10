@@ -3,14 +3,17 @@ from typing import List, Tuple
 
 import faiss
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer, CrossEncoder
 
-from .config import EMBEDDING_MODEL, CHUNK_SIZE, CHUNK_OVERLAP, DEFAULT_TOP_K
+from .config import EMBEDDING_MODEL, CHUNK_SIZE, CHUNK_OVERLAP, DEFAULT_TOP_K, USE_RERANKER, RERANKER_MODEL
 
 
 class TelecomRetriever:
     def __init__(self, model_name: str = EMBEDDING_MODEL):
         self.model = SentenceTransformer(model_name)
+        self.use_reranker = USE_RERANKER
+        self.reranker = CrossEncoder(RERANKER_MODEL) if self.use_reranker else None
+        
         self.index = None
         self.corpus = []
         self.metadata = []
@@ -69,12 +72,30 @@ class TelecomRetriever:
         if self.index is None:
             raise RuntimeError("Index has not been built or loaded.")
 
+        # Fetch more candidates if we are going to re-rank
+        fetch_k = top_k * 4 if self.use_reranker else top_k
+
         query_embedding = self.model.encode([query], convert_to_numpy=True)
         faiss.normalize_L2(query_embedding)
-        distances, indices = self.index.search(query_embedding, top_k)
+        distances, indices = self.index.search(query_embedding, fetch_k)
+        
         results = []
         for score, idx in zip(distances[0], indices[0]):
             if idx < 0 or idx >= len(self.corpus):
                 continue
             results.append((self.corpus[idx], self.metadata[idx], float(score)))
+            
+        if self.use_reranker and results:
+            # Prepare pairs for cross-encoder scoring
+            pairs = [[query, text] for text, meta, score in results]
+            rerank_scores = self.reranker.predict(pairs)
+            
+            # Update scores and sort descending
+            for i in range(len(results)):
+                results[i] = (results[i][0], results[i][1], float(rerank_scores[i]))
+            results.sort(key=lambda x: x[2], reverse=True)
+            
+            # Keep only the requested top_k
+            results = results[:top_k]
+            
         return results

@@ -1,0 +1,15 @@
+# Environments
+.env
+.venv/
+__pycache__/
+
+# Indexes and large data
+indexes/
+data/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

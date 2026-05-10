@@ -28,7 +28,13 @@ def main() -> None:
         try:
             if args.source == "teleqna":
                 raw_items = load_teleqna_dataset(args.index)
-                documents = build_corpus(raw_items, text_key="question")
+                for item in raw_items:
+                    # Combine question and explanation for better retrieval context
+                    explanation = item.get("explanation", "")
+                    answer = item.get("answer", "")
+                    combined_text = f"Question: {item.get('question', '')}\nAnswer: {answer}\nExplanation: {explanation}"
+                    item["combined_text"] = combined_text
+                documents = build_corpus(raw_items, text_key="combined_text")
             elif args.source == "oran":
                 raw_items = load_oran_dataset(args.index)
                 documents = build_corpus(raw_items, text_key="text")

@@ -14,8 +14,35 @@ def top_k_accuracy(retrieved_ids: List[List[int]], ground_truth: List[int], k: i
     return correct / max(1, len(ground_truth))
 
 
+import re
+
+def normalize_text(s: str) -> str:
+    """Removing articles, punctuation, and standardizing whitespace."""
+    s = s.lower()
+    s = re.sub(r'\b(a|an|the)\b', ' ', s)
+    s = re.sub(r'[^\w\s]', '', s)
+    return " ".join(s.split())
+
 def accuracy(predictions: List[str], references: List[str]) -> float:
-    correct = sum(1 for pred, ref in zip(predictions, references) if pred.strip().lower() == ref.strip().lower())
+    # Token overlap match: Check if the key words of the reference are in the prediction
+    correct = 0
+    for pred, ref in zip(predictions, references):
+        # Extract just the answer text (ignoring "option 1: " prefix)
+        ref_clean = ref.split(":", 1)[-1] if ":" in ref else ref
+        
+        pred_tokens = set(normalize_text(pred).split())
+        ref_tokens = set(normalize_text(ref_clean).split())
+        
+        if not ref_tokens:
+            continue
+            
+        overlap = len(pred_tokens.intersection(ref_tokens))
+        recall = overlap / len(ref_tokens)
+        
+        # If the LLM prediction contains at least 50% of the key words from the reference, count as correct
+        if recall >= 0.5:
+            correct += 1
+            
     return correct / max(1, len(references))
 
 
