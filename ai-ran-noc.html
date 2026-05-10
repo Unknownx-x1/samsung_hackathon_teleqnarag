@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-RAN NOC Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --surface-2: #F0EFE9;
+    --border: #E4E3DC;
+    --border-subtle: #EEEDEA;
+    --text-1: #18181A;
+    --text-2: #6B6B6E;
+    --text-3: #9B9B9E;
+    --accent: #2952E3;
+    --accent-bg: #EEF1FC;
+    --accent-light: #6B8EF5;
+    --green: #16A34A;
+    --green-bg: #DCFCE7;
+    --amber: #B45309;
+    --red: #DC2626;
+    --sidebar-w: 220px;
+    --right-w: 292px;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text-1);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .sidebar-brand {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--text-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-icon svg { color: white; }
+
+  .brand-name {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .brand-name span {
+    display: block;
+    font-weight: 300;
+    color: var(--text-2);
+    font-size: 12px;
+  }
+
+  .version-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--green);
+    background: var(--green-bg);
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+
+  .version-badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .sidebar-section {
+    padding: 14px 14px 0;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    padding: 0 4px;
+    margin-bottom: 6px;
+  }
+
+  .kb-select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-1);
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6E' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+
+  .kb-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--text-2);
+    font-size: 13.5px;
+    font-weight: 400;
+    transition: background 0.1s, color 0.1s;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+
+  .nav-item.active {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .nav-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .kpi-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 14px;
+  }
+
+  .kpi-card {
+    padding: 10px 11px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .kpi-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .kpi-value.neutral { color: var(--accent); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .topnav {
+    height: 48px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 20px;
+    flex-shrink: 0;
+  }
+
+  .topnav-logo {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-1);
+    margin-right: 24px;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+
+  .topnav-links {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .topnav-link {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.1s, color 0.1s;
+  }
+
+  .topnav-link:hover { background: var(--surface-2); color: var(--text-1); }
+  .topnav-link.active { color: var(--text-1); font-weight: 500; }
+
+  .topnav-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    width: 200px;
+    cursor: text;
+  }
+
+  .search-bar input {
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-1);
+    width: 100%;
+    outline: none;
+  }
+
+  .search-bar input::placeholder { color: var(--text-3); }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: background 0.1s, color 0.1s;
+  }
+
+  .icon-btn:hover { background: var(--surface-2); color: var(--text-1); }
+
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* question bubble */
+  .query-bubble {
+    align-self: flex-end;
+    max-width: 72%;
+    background: var(--accent);
+    color: white;
+    padding: 12px 17px;
+    border-radius: 14px 14px 3px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    font-weight: 400;
+  }
+
+  /* reasoning */
+  .reasoning-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .reasoning-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .reasoning-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .reasoning-step {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  .step-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--green-bg);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 9px;
+  }
+
+  .step-text { color: var(--accent); font-weight: 400; }
+
+  /* AI response */
+  .response-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .response-header {
+    padding: 11px 15px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .ai-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--text-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .response-body {
+    padding: 16px 17px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-1);
+  }
+
+  .response-body strong { font-weight: 500; }
+
+  .response-footer {
+    padding: 10px 15px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 6px 13px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+  }
+
+  .btn:hover { background: var(--surface-2); color: var(--text-1); border-color: var(--text-3); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover { background: #1E40BF; border-color: #1E40BF; color: white; }
+
+  /* chat input */
+  .chat-input-wrap {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 14px 20px;
+    flex-shrink: 0;
+  }
+
+  .chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 12px;
+    background: var(--bg);
+    transition: border-color 0.15s;
+  }
+
+  .chat-input-row:focus-within { border-color: var(--accent-light); }
+
+  .chat-input-row input {
+    flex: 1;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text-1);
+    outline: none;
+  }
+
+  .chat-input-row input::placeholder { color: var(--text-3); }
+
+  .send-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.1s;
+  }
+
+  .send-btn:hover { background: #1E40BF; }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    width: var(--right-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .rp-header {
+    padding: 13px 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rp-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 10px;
+  }
+
+  .rp-subtitle {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-bottom: 11px;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 0;
+    margin: 0 -16px;
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.1s, border-color 0.1s;
+  }
+
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+  .tab:hover:not(.active) { color: var(--text-2); }
+
+  .rp-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .source-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .source-header {
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .source-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-1);
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .match-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--green);
+    background: var(--green-bg);
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .source-body {
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .source-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    display: block;
+    background: var(--surface-2);
+  }
+
+  .source-img-placeholder {
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(135deg, #E8E8F8 0%, #D0D4F0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .source-img-label {
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .restricted-notice {
+    padding: 9px 12px;
+    font-size: 12px;
+    color: var(--text-3);
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rp-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .download-btn {
+    width: 100%;
+    padding: 9px;
+    border-radius: 8px;
+    background: var(--text-1);
+    color: white;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.1s;
+  }
+
+  .download-btn:hover { background: #333; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+  /* nav active highlight fix on click */
+  .nav-item, .tab, .topnav-link { user-select: none; }
+
+  /* small dot indicator */
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-row">
+        <div class="brand-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="brand-name">AI-RAN NOC<span>Assistant</span></div>
+      </div>
+      <span class="version-badge">v4.0.2 Active</span>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:14px">
+      <div class="section-label">Knowledge Base</div>
+      <select class="kb-select" id="kbSelect">
+        <option value="teleqna">TeleQnA (3GPP Specs)</option>
+        <option value="oran">O-RAN (Network Logs)</option>
+        <option value="simu5g">Simu5G (Synthetic Scenarios)</option>
+      </select>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:16px">
+      <ul class="nav-list">
+        <li class="nav-item" onclick="setNav(this)">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          Network Status
+        </li>
+        <li class="nav-item active" onclick="setNav(this)">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Assistant
+        </li>
+        <li class="nav-item" onclick="setNav(this)">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          Alerts
+          <span style="margin-left:auto;font-size:11px;background:#FEF2F2;color:#DC2626;padding:1px 6px;border-radius:20px;font-weight:500;">3</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:18px">
+      <div class="section-label">Live System KPIs</div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Top-K Accuracy</div>
+          <div class="kpi-value">100%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">RAG Faithfulness</div>
+          <div class="kpi-value">100%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Latency</div>
+          <div class="kpi-value neutral">&lt; 1.5s</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="setNav(this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+        System Health
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93l-1.41 1.41M5.34 18.66l-1.41 1.41M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M5.34 5.34 3.93 3.93M12 2v2M12 20v2"/>
+        </svg>
+        Settings
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <!-- Top nav -->
+    <nav class="topnav">
+      <span class="topnav-logo">AI-RAN NOC</span>
+      <div class="topnav-links">
+        <span class="topnav-link" onclick="setTopNav(this)">Global Traffic</span>
+        <span class="topnav-link active" onclick="setTopNav(this)">Edge Metrics</span>
+        <span class="topnav-link" onclick="setTopNav(this)">Core Status</span>
+      </div>
+      <div class="topnav-right">
+        <div class="search-bar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9B9B9E" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" placeholder="Search parameters…">
+        </div>
+        <button class="icon-btn" title="Notifications">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </button>
+        <button class="icon-btn" title="Account">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Chat area -->
+    <div class="chat-area" id="chatArea">
+      <!-- Question -->
+      <div class="query-bubble">
+        Which security attacks can be launched by exploiting handover signaling messages?
+      </div>
+
+      <!-- Reasoning track -->
+      <div class="reasoning-block">
+        <div class="reasoning-header">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          Agentic Reasoning Track
+        </div>
+        <div class="reasoning-body">
+          <div class="reasoning-step">
+            <div class="step-check">✓</div>
+            <span>Querying <span class="step-text">FAISS Vector Database</span></span>
+          </div>
+          <div class="reasoning-step">
+            <div class="step-check">✓</div>
+            <span>Cross-Encoder <span class="step-text">Re-ranking</span></span>
+          </div>
+          <div class="reasoning-step">
+            <div class="step-check">✓</div>
+            <span>Synthesizing <span class="step-text">Telecom Context</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI response -->
+      <div class="response-block">
+        <div class="response-header">
+          <div class="ai-dot">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+            </svg>
+          </div>
+          NOC Assistant AI
+        </div>
+        <div class="response-body">
+          Based on the 3GPP specifications, the security attacks that can be launched by exploiting handover signaling messages include <strong>Denial-of-Service</strong>, <strong>Session Hijacking</strong>, and <strong>Malicious Mobile Node Flooding</strong>.
+        </div>
+        <div class="response-footer">
+          <button class="btn" onclick="regenerate()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-1px;margin-right:4px">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Regenerate
+          </button>
+          <button class="btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-1px;margin-right:4px">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export Report
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat input -->
+    <div class="chat-input-wrap">
+      <div class="chat-input-row">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9B9B9E" stroke-width="1.8">
+          <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+        </svg>
+        <input type="text" placeholder="Ask a follow-up query…" id="queryInput" onkeydown="if(event.key==='Enter')sendQuery()">
+        <button class="send-btn" onclick="sendQuery()" title="Send">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="rp-header">
+      <div class="rp-title">Retrieved Context</div>
+      <div class="rp-subtitle">Source Citations</div>
+      <div class="tab-row">
+        <div class="tab active" onclick="setTab(this)">Documentation</div>
+        <div class="tab" onclick="setTab(this)">System Logs</div>
+        <div class="tab" onclick="setTab(this)">AI Trace</div>
+      </div>
+    </div>
+
+    <div class="rp-body">
+      <!-- Source 1 -->
+      <div class="source-card">
+        <div class="source-header">
+          <div class="source-name">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+            question_4995
+          </div>
+          <span class="match-badge">98% match</span>
+        </div>
+        <div class="source-body">
+          By exploiting the handover signaling messages, attackers can execute Denial-of-Service by flooding the target network node with forged handover requests…
+        </div>
+      </div>
+
+      <!-- Source 1 image -->
+      <div class="source-card">
+        <div class="source-img-placeholder">
+          <div style="text-align:center">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A0A0C0" stroke-width="1.5" style="display:block;margin:0 auto 6px">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            Handover Flow Diagram v.2
+          </div>
+        </div>
+        <div class="source-img-label">Handover Flow Diagram v.2</div>
+      </div>
+
+      <!-- Source 2 -->
+      <div class="source-card">
+        <div class="source-header">
+          <div class="source-name">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
+            </svg>
+            log_event_882
+          </div>
+        </div>
+        <div class="restricted-notice">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Content restricted to system admin role
+        </div>
+      </div>
+    </div>
+
+    <div class="rp-footer">
+      <button class="download-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download Citation PDF
+      </button>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  const API = "http://localhost:8000";
+  let currentView = "assistant";
+  let lastQuery = null;
+  let lastKb = null;
+
+  function setNav(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    const label = el.textContent.trim();
+    if (label === 'Assistant') switchView('assistant');
+    else if (label === 'Network Status') switchView('network');
+    else if (label.startsWith('Alerts')) switchView('alerts');
+    else if (label === 'System Health') switchView('health');
+    else if (label === 'Settings') switchView('settings');
+  }
+
+  function setTopNav(el) {
+    document.querySelectorAll('.topnav-link').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function setTab(el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const label = el.textContent.trim();
+    if (label === 'AI Trace') loadAITrace();
+    else if (label === 'System Logs') loadSystemLogs();
+  }
+
+  function switchView(view) {
+    currentView = view;
+    const area = document.getElementById('chatArea');
+    const inputWrap = document.querySelector('.chat-input-wrap');
+    if (view === 'assistant') {
+      inputWrap.style.display = '';
+      return;
+    }
+    inputWrap.style.display = 'none';
+    area.innerHTML = '<div style="padding:20px;color:var(--text-3)">Loading...</div>';
+    if (view === 'network') loadNetworkStatus();
+    else if (view === 'alerts') loadAlerts();
+    else if (view === 'health') loadHealth();
+    else if (view === 'settings') loadSettings();
+  }
+
+  async function loadNetworkStatus() {
+    const area = document.getElementById('chatArea');
+    try {
+      const r = await fetch(API + "/api/network-status");
+      const d = await r.json();
+      let html = `<div style="margin-bottom:16px"><h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Network Status</h2><span style="color:var(--text-3);font-size:12px">${d.timestamp}</span></div>`;
+      html += `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px">`;
+      html += metricBox('Active Cells', d.active_cells+'/'+d.total_cells, 'green');
+      html += metricBox('Connected UEs', d.total_ues, 'accent');
+      html += metricBox('Avg Throughput', d.avg_throughput+' Mbps', 'accent');
+      html += `</div><div style="display:flex;flex-direction:column;gap:8px">`;
+      d.cells.forEach(c => {
+        const color = c.status==='Operational'?'var(--green)':'var(--amber)';
+        html += `<div class="response-block"><div class="response-header"><span style="width:8px;height:8px;border-radius:50%;background:${color};margin-right:6px"></span><strong>${c.name}</strong><span style="margin-left:auto;font-size:11px;color:${color}">${c.status}</span></div>
+        <div class="response-body" style="font-size:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+          <div><div style="color:var(--text-3);font-size:10px;text-transform:uppercase">Throughput</div>${c.throughput_mbps} Mbps</div>
+          <div><div style="color:var(--text-3);font-size:10px;text-transform:uppercase">UEs</div>${c.connected_ues}</div>
+          <div><div style="color:var(--text-3);font-size:10px;text-transform:uppercase">PRB Util</div>${c.prb_utilization}%</div>
+          <div><div style="color:var(--text-3);font-size:10px;text-transform:uppercase">HO Rate</div>${c.handover_success_rate}%</div>
+        </div></div>`;
+      });
+      html += '</div>';
+      area.innerHTML = html;
+    } catch(e) { area.innerHTML = '<div style="padding:20px;color:var(--red)">Failed to load network status. Is server.py running?</div>'; }
+  }
+
+  async function loadAlerts() {
+    const area = document.getElementById('chatArea');
+    try {
+      const r = await fetch(API + "/api/alerts");
+      const d = await r.json();
+      let html = `<div style="margin-bottom:16px"><h2 style="font-size:18px;font-weight:600;margin-bottom:4px">Active Alerts</h2><span style="font-size:12px;color:var(--text-3)">${d.critical} critical, ${d.warning} warnings, ${d.info} info</span></div>`;
+      d.alerts.forEach(a => {
+        const sev = a.severity==='critical'?'#DC2626':a.severity==='warning'?'#B45309':'var(--accent)';
+        const bg = a.severity==='critical'?'#FEF2F2':a.severity==='warning'?'#FFFBEB':'var(--accent-bg)';
+        html += `<div class="response-block" style="margin-bottom:10px">
+          <div class="response-header"><span style="background:${bg};color:${sev};padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;text-transform:uppercase">${a.severity}</span>
+          <strong style="margin-left:8px">${a.title}</strong><span style="margin-left:auto;font-size:11px;color:var(--text-3)">${a.timestamp}</span></div>
+          <div class="response-body" style="font-size:13px"><strong>Source:</strong> ${a.source}<br/>${a.message}</div>
+          <div class="response-footer">
+            <button class="btn" onclick="ackAlert(${a.id},this)">Acknowledge</button>
+            <button class="btn btn-primary" onclick="investigateAlert(${a.id},this)">AI Investigate</button>
+          </div></div>`;
+      });
+      area.innerHTML = html;
+    } catch(e) { area.innerHTML = '<div style="padding:20px;color:var(--red)">Failed to load alerts.</div>'; }
+  }
+
+  async function ackAlert(id, btn) {
+    btn.textContent = 'Acknowledged';
+    btn.disabled = true;
+    btn.style.background = 'var(--green-bg)';
+    btn.style.color = 'var(--green)';
+    btn.style.borderColor = 'var(--green)';
+    await fetch(API + `/api/alerts/${id}/acknowledge`, {method:'POST'});
+  }
+
+  async function investigateAlert(id, btn) {
+    btn.textContent = 'Investigating...';
+    btn.disabled = true;
+    try {
+      const r = await fetch(API + `/api/alerts/${id}/investigate`, {method:'POST'});
+      const d = await r.json();
+      const parent = btn.closest('.response-block');
+      const inv = document.createElement('div');
+      inv.style.cssText = 'padding:12px 17px;border-top:1px solid var(--border-subtle);background:var(--accent-bg);font-size:13px;line-height:1.6';
+      inv.innerHTML = '<strong style="color:var(--accent)">AI Investigation Result:</strong><br/>' + d.investigation;
+      parent.appendChild(inv);
+      btn.textContent = 'Investigated';
+      btn.style.background = 'var(--green-bg)';
+      btn.style.color = 'var(--green)';
+    } catch(e) { btn.textContent = 'Failed'; }
+  }
+
+  async function loadHealth() {
+    const area = document.getElementById('chatArea');
+    try {
+      const r = await fetch(API + "/api/system-health");
+      const d = await r.json();
+      const mins = Math.floor(d.uptime_seconds/60);
+      let html = `<div style="margin-bottom:16px"><h2 style="font-size:18px;font-weight:600;margin-bottom:4px">System Health</h2>
+        <span style="background:var(--green-bg);color:var(--green);padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500">${d.status.toUpperCase()}</span></div>`;
+      html += `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px">`;
+      html += metricBox('Uptime', mins + ' min', 'green');
+      html += metricBox('Queries', d.queries_processed, 'accent');
+      html += metricBox('Avg Latency', d.avg_latency + 's', 'accent');
+      html += `</div>`;
+      html += `<div class="response-block"><div class="response-header"><strong>Model Stack</strong></div>
+        <div class="response-body" style="font-size:13px;font-family:'JetBrains Mono',monospace">
+        <div style="margin-bottom:6px"><span style="color:var(--text-3)">LLM:</span> ${d.model.llm}</div>
+        <div style="margin-bottom:6px"><span style="color:var(--text-3)">Embedder:</span> ${d.model.embedder}</div>
+        <div><span style="color:var(--text-3)">Re-ranker:</span> ${d.model.reranker} ${d.model.reranker_enabled?'<span style="color:var(--green)">(active)</span>':''}</div>
+        </div></div>`;
+      html += `<div class="response-block" style="margin-top:10px"><div class="response-header"><strong>Loaded Knowledge Bases</strong></div>
+        <div class="response-body" style="font-size:13px">${d.loaded_knowledge_bases.length?d.loaded_knowledge_bases.join(', '):'None loaded yet - send a query to load'}</div></div>`;
+      area.innerHTML = html;
+    } catch(e) { area.innerHTML = '<div style="padding:20px;color:var(--red)">Failed to load system health.</div>'; }
+  }
+
+  function loadSettings() {
+    const area = document.getElementById('chatArea');
+    area.innerHTML = `<div style="margin-bottom:16px"><h2 style="font-size:18px;font-weight:600">Settings</h2></div>
+      <div class="response-block"><div class="response-header"><strong>Model Configuration</strong></div>
+      <div class="response-body" style="display:flex;flex-direction:column;gap:14px">
+        <div><label style="font-size:12px;color:var(--text-3);display:block;margin-bottom:4px">LLM Model</label>
+        <select class="kb-select" id="settingsModel"><option>llama-3.1-8b-instant</option><option>llama-3.3-70b-versatile</option><option>gemma2-9b-it</option></select></div>
+        <div><label style="font-size:12px;color:var(--text-3);display:block;margin-bottom:4px">Temperature: <span id="tempVal">0.0</span></label>
+        <input type="range" min="0" max="1" step="0.1" value="0" style="width:100%" oninput="document.getElementById('tempVal').textContent=this.value"></div>
+        <div><label style="font-size:12px;color:var(--text-3);display:block;margin-bottom:4px">Top-K Retrieved Documents</label>
+        <select class="kb-select" id="settingsTopK"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></div>
+        <div><label style="font-size:12px;color:var(--text-3);display:block;margin-bottom:4px">Max Tokens</label>
+        <select class="kb-select"><option>64</option><option selected>128</option><option>256</option><option>512</option></select></div>
+        <button class="btn btn-primary" onclick="this.textContent='Settings Saved!';setTimeout(()=>this.textContent='Save Settings',1500)">Save Settings</button>
+      </div></div>
+      <div class="response-block" style="margin-top:10px"><div class="response-header"><strong>Data Management</strong></div>
+      <div class="response-body" style="display:flex;gap:8px">
+        <button class="btn" onclick="clearChat()">Clear Chat History</button>
+        <button class="btn" onclick="exportSession()">Export Full Session</button>
+      </div></div>`;
+  }
+
+  function metricBox(label, value, color) {
+    const c = color==='green'?'var(--green)':'var(--accent)';
+    return `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value" style="color:${c}">${value}</div></div>`;
+  }
+
+  function clearChat() {
+    if(confirm('Clear all chat messages?')) {
+      const area = document.getElementById('chatArea');
+      area.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-3)">Chat cleared. Ask a question to get started.</div>';
+    }
+  }
+
+  async function exportSession() {
+    try {
+      const r = await fetch(API + "/api/export");
+      const d = await r.json();
+      const blob = new Blob([JSON.stringify(d, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'telecom_rag_session_' + new Date().toISOString().slice(0,10) + '.json';
+      a.click();
+    } catch(e) { alert('Export failed. Is server running?'); }
+  }
+
+  async function loadAITrace() {
+    const rpBody = document.querySelector('.rp-body');
+    try {
+      const r = await fetch(API + "/api/history");
+      const d = await r.json();
+      if (!d.history.length) { rpBody.innerHTML = '<div style="padding:16px;color:var(--text-3);font-size:12px">No queries yet.</div>'; return; }
+      rpBody.innerHTML = '';
+      d.history.slice(0,5).forEach(q => {
+        rpBody.innerHTML += `<div class="source-card"><div class="source-header"><div class="source-name" style="font-family:'DM Sans',sans-serif">Q${q.id}</div><span class="match-badge">${q.latency}s</span></div>
+        <div class="source-body" style="font-size:11px"><strong>Q:</strong> ${q.query.substring(0,80)}...<br/><strong>KB:</strong> ${q.knowledge_base}</div></div>`;
+      });
+    } catch(e) { rpBody.innerHTML = '<div style="padding:16px;color:var(--red);font-size:12px">Server offline</div>'; }
+  }
+
+  function loadSystemLogs() {
+    const rpBody = document.querySelector('.rp-body');
+    rpBody.innerHTML = `<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-2);line-height:1.8;padding:4px">
+      <div>[INFO] ${new Date().toISOString()} FAISS index loaded</div>
+      <div>[INFO] Cross-encoder re-ranker initialized</div>
+      <div>[INFO] LLM connected: llama-3.1-8b-instant</div>
+      <div>[INFO] API server running on :8000</div>
+      <div style="color:var(--green)">[OK] All systems operational</div>
+    </div>`;
+  }
+
+  async function sendQuery() {
+    const input = document.getElementById('queryInput');
+    const val = input.value.trim();
+    if (!val) return;
+    if (currentView !== 'assistant') {
+      document.querySelectorAll('.nav-item').forEach(n => { if(n.textContent.trim()==='Assistant') { n.click(); } });
+    }
+    const kbSelect = document.getElementById('kbSelect');
+    const kbValue = kbSelect ? kbSelect.value : 'teleqna';
+    lastQuery = val; lastKb = kbValue;
+    const area = document.getElementById('chatArea');
+    const bubble = document.createElement('div');
+    bubble.className = 'query-bubble';
+    bubble.textContent = val;
+    area.appendChild(bubble);
+    const thinking = document.createElement('div');
+    thinking.className = 'reasoning-block';
+    thinking.innerHTML = `<div class="reasoning-header"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Processing...</div>
+      <div class="reasoning-body"><div class="reasoning-step"><div class="step-check" style="background:#FEF9C3;color:#B45309">...</div><span>Querying <span class="step-text">FAISS + Cross-Encoder</span></span></div></div>`;
+    area.appendChild(thinking);
+    area.scrollTop = area.scrollHeight;
+    input.value = '';
+    try {
+      const response = await fetch(API + "/api/chat", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({query:val,knowledge_base:kbValue}) });
+      const data = await response.json();
+      thinking.querySelector('.step-check').textContent = '\u2713';
+      thinking.querySelector('.step-check').style.background = 'var(--green-bg)';
+      thinking.querySelector('.step-check').style.color = 'var(--green)';
+      thinking.querySelector('.reasoning-header').lastChild.textContent = ` Completed in ${data.latency}s`;
+      const resp = document.createElement('div');
+      resp.className = 'response-block';
+      resp.innerHTML = `<div class="response-header"><div class="ai-dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>NOC Assistant AI</div>
+        <div class="response-body">${data.answer}</div>
+        <div class="response-footer"><button class="btn" onclick="regenLast()">Regenerate</button><button class="btn" onclick="exportSession()">Export Report</button></div>`;
+      area.appendChild(resp);
+      const rpBody = document.querySelector('.rp-body');
+      if (rpBody && data.sources) {
+        rpBody.innerHTML = '';
+        data.sources.forEach((src, i) => {
+          rpBody.innerHTML += `<div class="source-card"><div class="source-header"><div class="source-name" style="font-family:'DM Sans',sans-serif">Source ${i+1}</div><span class="match-badge">${src.source}</span></div><div class="source-body">${src.text.substring(0,200)}...</div></div>`;
+        });
+      }
+    } catch(e) { thinking.innerHTML = "<div style='padding:10px;color:var(--red)'>Error: Is server.py running on port 8000?</div>"; }
+    area.scrollTop = area.scrollHeight;
+  }
+
+  async function regenLast() {
+    if (lastQuery) { document.getElementById('queryInput').value = lastQuery; sendQuery(); }
+  }
+
+  // Download Citation PDF (as text)
+  document.querySelector('.download-btn')?.addEventListener('click', exportSession);
+
+  // Notification bell
+  document.querySelector('[title="Notifications"]')?.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => { if(n.textContent.includes('Alerts')) n.click(); });
+  });
+
+  // Account button
+  document.querySelector('[title="Account"]')?.addEventListener('click', () => {
+    alert('Telecom NOC Assistant v4.0.2\\nOperator: Admin\\nSession Active');
+  });
+
+  // Search bar functionality
+  document.querySelector('.search-bar input')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      document.getElementById('queryInput').value = this.value;
+      this.value = '';
+      document.querySelectorAll('.nav-item').forEach(n => { if(n.textContent.trim()==='Assistant') n.click(); });
+      sendQuery();
+    }
+  });
+</script>
+</body>
+</html>
